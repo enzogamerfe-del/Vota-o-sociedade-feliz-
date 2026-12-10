@@ -1,0 +1,961 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🏆 Oscars da Zoeira 2026 — Votação Oficial</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --gold: #FFD700;
+      --gold-dark: #D97706;
+      --purple-deep: #0F0720;
+      --card-bg: rgba(28, 17, 54, 0.85);
+    }
+
+    body {
+      font-family: 'Outfit', sans-serif;
+      background-color: var(--purple-deep);
+      background-image:
+        radial-gradient(circle at 15% 15%, rgba(168, 85, 247, 0.25) 0%, transparent 45%),
+        radial-gradient(circle at 85% 25%, rgba(236, 72, 153, 0.22) 0%, transparent 45%),
+        radial-gradient(circle at 50% 85%, rgba(245, 158, 11, 0.18) 0%, transparent 50%);
+      color: #F8FAFC;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    h1, h2, h3, .font-display {
+      font-family: 'Fredoka', sans-serif;
+    }
+
+    .gold-gradient-text {
+      background: linear-gradient(135deg, #FFF3B0 0%, #FFD700 40%, #F59E0B 75%, #FFF3B0 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-size: 200% auto;
+      animation: shineText 4s linear infinite;
+    }
+
+    @keyframes shineText {
+      to { background-position: 200% center; }
+    }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-6px) rotate(2deg); }
+    }
+
+    .float-trophy {
+      animation: floatSlow 3.2s ease-in-out infinite;
+    }
+
+    .category-card {
+      background: var(--card-bg);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 215, 0, 0.18);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.25s ease;
+    }
+
+    .category-card:hover {
+      border-color: rgba(255, 215, 0, 0.45);
+    }
+
+    .option-btn {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1.5px solid rgba(255, 255, 255, 0.12);
+      transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .option-btn:hover {
+      transform: translateY(-2px) scale(1.015);
+      background: rgba(168, 85, 247, 0.22);
+      border-color: #C084FC;
+      box-shadow: 0 6px 18px rgba(168, 85, 247, 0.28);
+    }
+
+    .option-btn:active {
+      transform: scale(0.97);
+    }
+
+    .option-btn.selected {
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.28) 0%, rgba(236, 72, 153, 0.28) 100%);
+      border-color: #FFD700;
+      box-shadow: 0 0 20px rgba(255, 215, 0, 0.32);
+    }
+
+    .option-btn.selected .check-badge {
+      background: #FFD700;
+      color: #0F0720;
+      transform: scale(1.1);
+    }
+
+    /* Barra de áudio animada quando o meme está tocando */
+    .eq-bar {
+      display: inline-block;
+      width: 3px;
+      height: 12px;
+      background: #FFD700;
+      border-radius: 2px;
+      animation: eqPulse 0.5s ease-in-out infinite alternate;
+    }
+    .eq-bar:nth-child(2) { animation-delay: 0.15s; }
+    .eq-bar:nth-child(3) { animation-delay: 0.3s; }
+
+    @keyframes eqPulse {
+      from { height: 4px; }
+      to { height: 14px; }
+    }
+
+    /* Scrollbar customizada */
+    ::-webkit-scrollbar { width: 8px; }
+    ::-webkit-scrollbar-track { background: #0F0720; }
+    ::-webkit-scrollbar-thumb { background: #4C1D95; border-radius: 99px; }
+    ::-webkit-scrollbar-thumb:hover { background: #7C3AED; }
+  </style>
+</head>
+<body class="pb-20">
+
+  <!-- Barra Superior Fixa -->
+  <header class="sticky top-0 z-40 bg-[#0F0720]/90 backdrop-blur-md border-b border-yellow-500/20 px-4 py-3">
+    <div class="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <span class="text-2xl float-trophy">🏆</span>
+        <div>
+          <span class="font-display font-bold text-lg sm:text-xl gold-gradient-text tracking-wide">OSCARS DA ZOEIRA</span>
+          <span class="hidden sm:inline-block ml-2 text-xs px-2 py-0.5 rounded-full bg-purple-600/40 text-purple-200 border border-purple-400/30">Edição Fim de Ano</span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 sm:gap-3">
+        <!-- Indicador de Meme Tocando -->
+        <div id="nowPlayingBadge" class="hidden items-center gap-2 px-3 py-1.5 rounded-full bg-yellow-500/20 border border-yellow-400/50 text-yellow-200 text-xs font-semibold">
+          <span class="flex items-end gap-0.5 h-3">
+            <i class="eq-bar"></i><i class="eq-bar"></i><i class="eq-bar"></i>
+          </span>
+          <span id="nowPlayingText" class="max-w-[130px] sm:max-w-[200px] truncate">Tocando meme...</span>
+        </div>
+
+        <!-- Botão de Som -->
+        <button id="soundToggleBtn" onclick="toggleSound()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs sm:text-sm font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 hover:bg-emerald-500/30 transition cursor-pointer" title="Ativar ou silenciar áudios de memes">
+          <span id="soundIcon">🔊</span>
+          <span id="soundLabel">Som Ligado</span>
+        </button>
+
+        <!-- Botão Área do ADM -->
+        <button onclick="openAdminModal()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs sm:text-sm font-semibold bg-amber-500/20 text-amber-300 border border-amber-400/40 hover:bg-amber-500/30 transition cursor-pointer">
+          <span>🔒</span>
+          <span>Área do ADM</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Barra de Progresso do Votante -->
+    <div class="max-w-5xl mx-auto mt-2.5 flex items-center gap-3">
+      <div class="flex-1 h-2 bg-white/10 rounded-full overflow-hidden">
+        <div id="progressBar" class="h-full bg-gradient-to-r from-amber-400 via-pink-500 to-purple-500 transition-all duration-500" style="width: 0%"></div>
+      </div>
+      <span id="progressText" class="text-xs font-semibold text-purple-200 whitespace-nowrap">0/14 votadas</span>
+    </div>
+  </header>
+
+  <!-- Hero / Banner -->
+  <section class="max-w-5xl mx-auto px-4 pt-8 pb-6 text-center">
+    <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-pink-500/15 border border-pink-400/30 text-pink-200 text-xs sm:text-sm font-semibold mb-4">
+      <span>✨ Tapete Vermelho da Resenha • Áudios Reais de Memes ✨</span>
+    </div>
+    <h1 class="text-4xl sm:text-6xl font-bold gold-gradient-text drop-shadow-lg mb-3">
+      Oscars da Zoeira
+    </h1>
+    <p class="text-slate-300 max-w-2xl mx-auto text-sm sm:text-base leading-relaxed">
+      Chegou a hora de julgar os maiores acontecimentos, micos, frases e duplas do ano! Clique na sua escolha em cada categoria — <strong class="text-yellow-300">o resultado é sigiloso</strong> e só a banca do ADM abre no final.
+    </p>
+
+    <!-- Controles da Sessão Atual -->
+    <div class="mt-6 flex flex-wrap items-center justify-center gap-3">
+      <button onclick="newVoterSession()" class="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/15 border border-white/20 text-xs sm:text-sm font-semibold text-white transition flex items-center gap-2 cursor-pointer">
+        <span>🔄</span>
+        <span>Passar o Celular (Novo Votante)</span>
+      </button>
+      <button onclick="testRandomMemeSound()" class="px-4 py-2 rounded-xl bg-purple-600/30 hover:bg-purple-600/45 border border-purple-400/40 text-xs sm:text-sm font-semibold text-purple-200 transition flex items-center gap-2 cursor-pointer">
+        <span>🎵</span>
+        <span>Testar Áudio de Meme</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- Lista de Categorias -->
+  <main id="categoriesContainer" class="max-w-5xl mx-auto px-4 grid grid-cols-1 md:grid-cols-2 gap-6">
+    <!-- Renderizado via JS -->
+  </main>
+
+  <!-- Card Final de Conclusão -->
+  <section class="max-w-3xl mx-auto px-4 mt-10">
+    <div class="rounded-3xl p-6 sm:p-8 text-center bg-gradient-to-br from-purple-900/70 via-fuchsia-900/50 to-amber-900/40 border border-yellow-400/30 shadow-2xl">
+      <div class="text-4xl mb-2">🎉</div>
+      <h2 class="text-2xl sm:text-3xl font-bold text-white mb-2">Terminou de votar?</h2>
+      <p id="finishMessage" class="text-slate-300 text-sm sm:text-base mb-5">
+        Seus votos são salvos automaticamente a cada clique! Quando acabar, passe o celular para o próximo amigo ou aguarde a apuração oficial.
+      </p>
+      <div class="flex flex-wrap justify-center gap-3">
+        <button onclick="celebrateFinish()" class="px-6 py-3 rounded-2xl bg-gradient-to-r from-amber-400 to-yellow-500 hover:from-amber-300 hover:to-yellow-400 text-slate-950 font-bold text-sm sm:text-base shadow-lg shadow-amber-500/25 transition transform hover:scale-105 cursor-pointer">
+          🏆 Confirmar e Soltar Confete!
+        </button>
+        <button onclick="newVoterSession()" class="px-6 py-3 rounded-2xl bg-white/10 hover:bg-white/20 border border-white/25 text-white font-semibold text-sm sm:text-base transition cursor-pointer">
+          👤 Próximo Amigo Votar
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Toast de Feedback -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 translate-y-4 transition-all duration-300">
+    <div class="px-5 py-3 rounded-2xl bg-slate-900/95 border border-yellow-400/50 shadow-2xl flex items-center gap-3 text-sm font-semibold text-white">
+      <span id="toastIcon" class="text-xl">🔥</span>
+      <span id="toastText">Voto computado!</span>
+    </div>
+  </div>
+
+  <!-- Modal Área do ADM -->
+  <div id="adminModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4 overflow-y-auto">
+    <div class="bg-[#160B2E] border border-yellow-500/35 rounded-3xl w-full max-w-4xl max-h-[90vh] flex flex-col shadow-2xl overflow-hidden my-auto">
+      
+      <!-- Cabeçalho Modal -->
+      <div class="px-6 py-4 bg-white/5 border-b border-white/10 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <span class="text-2xl">👑</span>
+          <h3 class="text-xl font-bold gold-gradient-text">Painel Secreto do ADM</h3>
+        </div>
+        <button onclick="closeAdminModal()" class="w-9 h-9 rounded-full bg-white/10 hover:bg-red-500/30 text-slate-300 hover:text-white flex items-center justify-center transition cursor-pointer">✕</button>
+      </div>
+
+      <!-- Tela de Login ADM -->
+      <div id="adminLoginView" class="p-8 text-center max-w-md mx-auto">
+        <div class="w-16 h-16 rounded-2xl bg-amber-500/20 border border-amber-400/40 flex items-center justify-center text-3xl mx-auto mb-4">🔐</div>
+        <h4 class="text-xl font-bold text-white mb-2">Acesso Restrito à Banca</h4>
+        <p class="text-slate-400 text-sm mb-6">Digite a senha do ADM para visualizar a apuração parcial ou final dos votos.</p>
+        
+        <form onsubmit="handleAdminLogin(event)" class="space-y-4">
+          <input id="adminPasswordInput" type="password" placeholder="Digite a senha do ADM..." class="w-full px-4 py-3 rounded-xl bg-white/10 border border-white/20 text-white placeholder-slate-400 focus:outline-none focus:border-yellow-400 text-center font-semibold tracking-wider" />
+          <p id="adminErrorMsg" class="text-red-400 text-xs hidden">Senha incorreta! Tenta de novo, curioso(a) 👀</p>
+          <button type="submit" class="w-full py-3 rounded-xl bg-gradient-to-r from-amber-400 to-yellow-500 text-slate-950 font-bold hover:brightness-110 transition cursor-pointer">
+            Desbloquear Resultados
+          </button>
+        </form>
+      </div>
+
+      <!-- Tela de Resultados ADM -->
+      <div id="adminDashboardView" class="hidden flex-1 overflow-y-auto p-6 space-y-6">
+        <!-- Resumo e Ações -->
+        <div class="flex flex-wrap items-center justify-between gap-4 bg-white/5 p-4 rounded-2xl border border-white/10">
+          <div>
+            <p class="text-xs text-slate-400 uppercase tracking-wider">Total de Votos Computados</p>
+            <p id="adminTotalVotes" class="text-3xl font-extrabold text-yellow-400">0</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="copyResultsSummary()" class="px-4 py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-emerald-300 text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 cursor-pointer">
+              <span>📋</span>
+              <span>Copiar Resumo (WhatsApp)</span>
+            </button>
+            <button onclick="resetAllVotes()" class="px-4 py-2 rounded-xl bg-red-500/20 hover:bg-red-500/30 border border-red-400/40 text-red-300 text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 cursor-pointer">
+              <span>🗑️</span>
+              <span>Zerar Votação</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Lista de Resultados por Categoria -->
+        <div id="adminResultsContainer" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- Preenchido via JS -->
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 🔑 CONFIGURAÇÃO DA SENHA DO ADM (ALTERE AQUI SE QUISER)
+    // =========================================================================
+    const ADMIN_PASSWORD = "ADM2026";
+
+    // =========================================================================
+    // 📋 CATEGORIAS E OPÇÕES OFICIAIS (EXATAMENTE COMO ENVIADO)
+    // =========================================================================
+    const CATEGORIES = [
+      {
+        id: "melhor-meme",
+        title: "🏆 Melhor Meme",
+        options: [
+          "1- Foco (Juju)",
+          "2- Vão se lascar meninas (Maju)",
+          "3- Já lavei tia (Juju)",
+          "4- Movimentos rapidamente para dentro e para fora (Duda)"
+        ]
+      },
+      {
+        id: "plot-twist",
+        title: "🎬 Plot Twist do Ano",
+        options: [
+          "vídeo do josé no tiktok",
+          "Conrado dançando vai cavala",
+          "briga com o gay homofóbico",
+          "duda virando ladra de bicicleta"
+        ]
+      },
+      {
+        id: "melhor-drag",
+        title: "👑 Melhor Drag",
+        options: [
+          "1- Manu",
+          "2- Maju",
+          "3- Vic",
+          "4- Isa"
+        ]
+      },
+      {
+        id: "amizade-surpresa",
+        title: "🫂 Amizade Surpresa",
+        options: [
+          "Conrado e corteze",
+          "duda e Israel"
+        ]
+      },
+      {
+        id: "mais-engracado",
+        title: "😂 Mais Engraçado(a)",
+        options: [
+          "duda",
+          "Manu",
+          "isa",
+          "vic",
+          "Conrado",
+          "joão Lucas",
+          "Isabel",
+          "Otávio",
+          "alessa",
+          "maju"
+        ]
+      },
+      {
+        id: "se-passou-mais",
+        title: "💀 Se Passou Mais",
+        options: [
+          "duda",
+          "Manu",
+          "isa",
+          "vic",
+          "Conrado",
+          "joão Lucas",
+          "Isabel",
+          "Otávio",
+          "alessa",
+          "maju"
+        ]
+      },
+      {
+        id: "maior-mico",
+        title: "💀 Maior Mico do Ano",
+        options: [
+          "1- alessa rolando do lado dos lixeiros",
+          "2- Manu latindo na quadra",
+          "3- duda jogando melancia na vic no meio da quadra",
+          "4- xvideos do joão Lucas",
+          "5- queda em grupo no refeitório",
+          "6- maju caindo que nem cadeirante no aniversário dela",
+          "7- cuspida na cara do otavio",
+          "8- queda da manu na sala",
+          "9- duda jogando a vic no lixeiro"
+        ]
+      },
+      {
+        id: "melhor-dupla",
+        title: "🤝 Melhor Dupla",
+        options: [
+          "Victoria e Maju",
+          "duda e alessa",
+          "Manu e isa",
+          "Isabel e vic",
+          "isa e maju",
+          "João lucas e conrado",
+          "joão lucas e Otávio",
+          "Manu e alessa"
+        ]
+      },
+      {
+        id: "maior-evolucao",
+        title: "📈 Maior Evolução do Ano",
+        options: [
+          "Conrado",
+          "Otávio",
+          "Isabel",
+          "maju"
+        ]
+      },
+      {
+        id: "frase-do-ano",
+        title: "😂 Frase do Ano",
+        options: [
+          "1- Essa pucy tá querendo um berinjelo",
+          "2- Esse é o peso do João Lucas? Não acompanho muito",
+          "3- aí papai, macetei",
+          "4- Tem bolinha aqui"
+        ]
+      },
+      {
+        id: "apelido",
+        title: "✏️ Apelido",
+        options: [
+          "xixi",
+          "bumbum guloso",
+          "pisca oio",
+          "comrabo",
+          "pegas nas bolas",
+          "cara de cuzao"
+        ]
+      },
+      {
+        id: "melhor-fantasia",
+        title: "🧚‍♀️ melhor fantasia",
+        options: [
+          "duda",
+          "Manu",
+          "isa",
+          "vic",
+          "Conrado",
+          "joão Lucas",
+          "alessa",
+          "maju"
+        ]
+      },
+      {
+        id: "casal-bizarro",
+        title: "🆘 Casal bizarro:",
+        options: [
+          "1- maju e jorge",
+          "2- duda e pisca oi",
+          "3- alessa e hitalo"
+        ]
+      },
+      {
+        id: "role-do-ano",
+        title: "💃🏻 Rolê do ano",
+        options: [
+          "festa fantasia",
+          "pool party",
+          "almoço na casa da tia da duda",
+          "aniversário da alessa",
+          "Aniversário da duda"
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // 🔊 ÁUDIOS REAIS DE MEMES (VOZES ORIGINAIS - SEM VOZ ROBÓTICA / IA)
+    // =========================================================================
+    // Dica: Você pode adicionar ou trocar links MP3 do MyInstants aqui!
+    const MEME_PLAYLIST = [
+      {
+        label: "MC Paiva - Bom dia magnata",
+        url: "https://www.myinstants.com/media/sounds/bom-dia-magnata-mc-paiva.mp3"
+      },
+      {
+        label: "Malévola - É o que sempre digo...",
+        url: "https://www.myinstants.com/media/sounds/e-o-que-sempre-digo-eu-sou-malevola.mp3"
+      },
+      {
+        label: "Malévola - Vamos de drink meninas",
+        url: "https://www.myinstants.com/media/sounds/vamos-de-drink-meninas.mp3"
+      },
+      {
+        label: "Acerola, goiaba, morango, abacaxi, laranja",
+        url: "https://www.myinstants.com/media/sounds/ah-mds-acerola-goiaba-morango-abacaxi-laranja.mp3"
+      },
+      {
+        label: "Cadê o hambúrguer desse lanche?",
+        url: "https://www.myinstants.com/media/sounds/cade-o-hamburguer-desse-lanche.mp3"
+      },
+      {
+        label: "Você não tem aura mn",
+        url: "https://www.myinstants.com/media/sounds/voce-nao-tem-aura-mn.mp3"
+      },
+      {
+        label: "Se é louco não compensa",
+        url: "https://www.myinstants.com/media/sounds/se-e-louco-nao-compensa.mp3"
+      }
+    ];
+
+    let soundEnabled = true;
+    let currentAudio = null;
+    let audioCtx = null;
+    let shuffledQueue = [];
+    let badgeTimeout = null;
+
+    function getAudioCtx() {
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AudioContext();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+      return audioCtx;
+    }
+
+    // Fallback puramente instrumental (sem voz de IA) caso o MP3 demore ou falhe offline
+    function playInstrumentalChimeFallback() {
+      try {
+        const ctx = getAudioCtx();
+        const now = ctx.currentTime;
+        const notes = [587.33, 880, 1174.66]; // Ré - Lá - Ré agudo (brilho rápido)
+        notes.forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, now + idx * 0.06);
+          gain.gain.setValueAtTime(0.14, now + idx * 0.06);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.06 + 0.25);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + idx * 0.06);
+          osc.stop(now + idx * 0.06 + 0.26);
+        });
+      } catch (e) {}
+    }
+
+    function getNextMemeAudio() {
+      if (shuffledQueue.length === 0) {
+        shuffledQueue = [...MEME_PLAYLIST].sort(() => Math.random() - 0.5);
+      }
+      return shuffledQueue.pop();
+    }
+
+    function showNowPlaying(label) {
+      const badge = document.getElementById('nowPlayingBadge');
+      const text = document.getElementById('nowPlayingText');
+      text.textContent = label;
+      badge.classList.remove('hidden');
+      badge.classList.add('flex');
+
+      clearTimeout(badgeTimeout);
+      badgeTimeout = setTimeout(() => {
+        badge.classList.add('hidden');
+        badge.classList.remove('flex');
+      }, 3800);
+    }
+
+    function playMemeAudio() {
+      if (!soundEnabled) return;
+
+      // Para o áudio anterior se alguém clicar rápido em outra categoria
+      if (currentAudio) {
+        currentAudio.pause();
+        currentAudio.currentTime = 0;
+      }
+
+      const meme = getNextMemeAudio();
+      showNowPlaying(meme.label);
+
+      const audio = new Audio(meme.url);
+      audio.volume = 0.9;
+      currentAudio = audio;
+
+      audio.play().catch(() => {
+        // Se houver bloqueio de rede ou erro no arquivo externo, toca apenas o brilho instrumental
+        playInstrumentalChimeFallback();
+      });
+
+      audio.onended = () => {
+        const badge = document.getElementById('nowPlayingBadge');
+        badge.classList.add('hidden');
+        badge.classList.remove('flex');
+      };
+    }
+
+    function testRandomMemeSound() {
+      if (!soundEnabled) {
+        toggleSound();
+      }
+      playMemeAudio();
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      const btn = document.getElementById('soundToggleBtn');
+      const icon = document.getElementById('soundIcon');
+      const label = document.getElementById('soundLabel');
+
+      if (!soundEnabled && currentAudio) {
+        currentAudio.pause();
+        document.getElementById('nowPlayingBadge').classList.add('hidden');
+      }
+
+      if (soundEnabled) {
+        btn.className = "flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs sm:text-sm font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 hover:bg-emerald-500/30 transition cursor-pointer";
+        icon.textContent = "🔊";
+        label.textContent = "Som Ligado";
+      } else {
+        btn.className = "flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs sm:text-sm font-semibold bg-rose-500/20 text-rose-300 border border-rose-400/40 hover:bg-rose-500/30 transition cursor-pointer";
+        icon.textContent = "🔇";
+        label.textContent = "Mudo";
+      }
+    }
+
+    // =========================================================================
+    // 💾 CAMADA DE PERSISTÊNCIA (LOCALSTORAGE PRONTO PARA BACKEND FUTURO)
+    // =========================================================================
+    const STORAGE_KEYS = {
+      TALLY: 'oscars_zoeira_2026_tally',
+      CURRENT_BALLOT: 'oscars_zoeira_2026_current_ballot'
+    };
+
+    const VoteStorageService = {
+      getTally() {
+        try {
+          return JSON.parse(localStorage.getItem(STORAGE_KEYS.TALLY)) || {};
+        } catch {
+          return {};
+        }
+      },
+      saveTally(tally) {
+        localStorage.setItem(STORAGE_KEYS.TALLY, JSON.stringify(tally));
+      },
+      getCurrentBallot() {
+        try {
+          return JSON.parse(localStorage.getItem(STORAGE_KEYS.CURRENT_BALLOT)) || {};
+        } catch {
+          return {};
+        }
+      },
+      saveCurrentBallot(ballot) {
+        localStorage.setItem(STORAGE_KEYS.CURRENT_BALLOT, JSON.stringify(ballot));
+      },
+      castVote(categoryId, optionIndex) {
+        const tally = this.getTally();
+        const ballot = this.getCurrentBallot();
+
+        if (!tally[categoryId]) tally[categoryId] = {};
+
+        // Se o votante atual já tinha votado nessa categoria e trocou de ideia, desconta o voto anterior dele
+        const previousIndex = ballot[categoryId];
+        if (previousIndex !== undefined && tally[categoryId][previousIndex] > 0) {
+          tally[categoryId][previousIndex] -= 1;
+        }
+
+        tally[categoryId][optionIndex] = (tally[categoryId][optionIndex] || 0) + 1;
+        ballot[categoryId] = optionIndex;
+
+        this.saveTally(tally);
+        this.saveCurrentBallot(ballot);
+      },
+      startNewVoterSession() {
+        localStorage.removeItem(STORAGE_KEYS.CURRENT_BALLOT);
+      },
+      resetAll() {
+        localStorage.removeItem(STORAGE_KEYS.TALLY);
+        localStorage.removeItem(STORAGE_KEYS.CURRENT_BALLOT);
+      }
+    };
+
+    // =========================================================================
+    // 🎨 RENDERIZAÇÃO E INTERATIVIDADE DA VOTAÇÃO
+    // =========================================================================
+    function renderCategories() {
+      const container = document.getElementById('categoriesContainer');
+      const ballot = VoteStorageService.getCurrentBallot();
+
+      container.innerHTML = CATEGORIES.map((cat) => {
+        const selectedIdx = ballot[cat.id];
+        const isVoted = selectedIdx !== undefined;
+
+        const optionsHtml = cat.options.map((opt, idx) => {
+          const isSelected = selectedIdx === idx;
+          return `
+            <button
+              type="button"
+              onclick="handleVote('${cat.id}', ${idx}, event)"
+              class="option-btn w-full text-left px-4 py-3 rounded-xl flex items-center justify-between gap-3 cursor-pointer ${isSelected ? 'selected' : ''}"
+            >
+              <span class="text-sm sm:text-base font-medium text-slate-100 leading-snug">${escapeHtml(opt)}</span>
+              <span class="check-badge shrink-0 w-6 h-6 rounded-full border border-white/25 flex items-center justify-center text-xs font-bold transition-transform">
+                ${isSelected ? '✓' : ''}
+              </span>
+            </button>
+          `;
+        }).join('');
+
+        return `
+          <article id="card-${cat.id}" class="category-card rounded-3xl p-5 sm:p-6 flex flex-col justify-between">
+            <div>
+              <div class="flex items-start justify-between gap-2 mb-4">
+                <h2 class="text-xl sm:text-2xl font-bold text-white leading-tight">${escapeHtml(cat.title)}</h2>
+                <span class="shrink-0 text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full ${isVoted ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/40' : 'bg-white/10 text-slate-300'}">
+                  ${isVoted ? 'Votado ✓' : 'Escolha 1'}
+                </span>
+              </div>
+              <div class="space-y-2.5">
+                ${optionsHtml}
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      updateProgress();
+    }
+
+    function handleVote(categoryId, optionIndex, event) {
+      // 1. Salva o voto
+      VoteStorageService.castVote(categoryId, optionIndex);
+
+      // 2. Toca o áudio real de meme (MC Paiva, Malévola, etc.)
+      playMemeAudio();
+
+      // 3. Dispara mini-confete no clique
+      if (typeof confetti === 'function' && event) {
+        const x = event.clientX / window.innerWidth;
+        const y = event.clientY / window.innerHeight;
+        confetti({
+          particleCount: 24,
+          spread: 55,
+          origin: { x, y },
+          colors: ['#FFD700', '#EC4899', '#A855F7', '#34D399'],
+          disableForReducedMotion: true
+        });
+      }
+
+      // 4. Atualiza interface e mostra feedback
+      renderCategories();
+      const category = CATEGORIES.find(c => c.id === categoryId);
+      const chosenOption = category.options[optionIndex];
+      showToast(`Voto registrado em "${chosenOption}"!`, '🔥');
+    }
+
+    function updateProgress() {
+      const ballot = VoteStorageService.getCurrentBallot();
+      const votedCount = Object.keys(ballot).length;
+      const total = CATEGORIES.length;
+      const pct = Math.round((votedCount / total) * 100);
+
+      document.getElementById('progressBar').style.width = `${pct}%`;
+      document.getElementById('progressText').textContent = `${votedCount}/${total} votadas`;
+    }
+
+    function celebrateFinish() {
+      const ballot = VoteStorageService.getCurrentBallot();
+      const votedCount = Object.keys(ballot).length;
+
+      if (votedCount === 0) {
+        showToast('Vote em pelo menos uma categoria primeiro!', '👀');
+        return;
+      }
+
+      playMemeAudio();
+
+      if (typeof confetti === 'function') {
+        confetti({
+          particleCount: 110,
+          spread: 80,
+          origin: { y: 0.65 },
+          colors: ['#FFD700', '#F59E0B', '#EC4899', '#8B5CF6']
+        });
+      }
+
+      showToast(`Show! Você votou em ${votedCount} de ${CATEGORIES.length} categorias!`, '🏆');
+    }
+
+    function newVoterSession() {
+      VoteStorageService.startNewVoterSession();
+      renderCategories();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      showToast('Cédula limpa! Próximo amigo pode votar agora.', '👤');
+    }
+
+    // =========================================================================
+    // 🔒 PAINEL DO ADM (APURAÇÃO RESTRITA POR SENHA)
+    // =========================================================================
+    let isAdminUnlocked = false;
+
+    function openAdminModal() {
+      const modal = document.getElementById('adminModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+
+      if (isAdminUnlocked) {
+        showAdminDashboard();
+      } else {
+        document.getElementById('adminLoginView').classList.remove('hidden');
+        document.getElementById('adminDashboardView').classList.add('hidden');
+        document.getElementById('adminPasswordInput').value = '';
+        document.getElementById('adminErrorMsg').classList.add('hidden');
+        setTimeout(() => document.getElementById('adminPasswordInput').focus(), 100);
+      }
+    }
+
+    function closeAdminModal() {
+      const modal = document.getElementById('adminModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function handleAdminLogin(e) {
+      e.preventDefault();
+      const input = document.getElementById('adminPasswordInput').value.trim();
+      if (input === ADMIN_PASSWORD) {
+        isAdminUnlocked = true;
+        document.getElementById('adminErrorMsg').classList.add('hidden');
+        showAdminDashboard();
+        showToast('Acesso ADM liberado!', '👑');
+      } else {
+        document.getElementById('adminErrorMsg').classList.remove('hidden');
+      }
+    }
+
+    function showAdminDashboard() {
+      document.getElementById('adminLoginView').classList.add('hidden');
+      document.getElementById('adminDashboardView').classList.remove('hidden');
+      renderAdminResults();
+    }
+
+    function renderAdminResults() {
+      const tally = VoteStorageService.getTally();
+      const container = document.getElementById('adminResultsContainer');
+      let grandTotalVotes = 0;
+
+      const cardsHtml = CATEGORIES.map((cat) => {
+        const catTally = tally[cat.id] || {};
+        let catTotal = 0;
+
+        const items = cat.options.map((opt, idx) => {
+          const count = catTally[idx] || 0;
+          catTotal += count;
+          return { opt, count };
+        });
+
+        grandTotalVotes += catTotal;
+
+        // Ordena do mais votado para o menos votado
+        items.sort((a, b) => b.count - a.count);
+        const maxVotes = items[0]?.count || 0;
+
+        const barsHtml = items.map((item, rank) => {
+          const pct = catTotal > 0 ? Math.round((item.count / catTotal) * 100) : 0;
+          const isLeader = item.count > 0 && item.count === maxVotes;
+
+          return `
+            <div class="space-y-1">
+              <div class="flex justify-between text-xs sm:text-sm gap-2">
+                <span class="${isLeader ? 'text-yellow-300 font-bold' : 'text-slate-300'} truncate">
+                  ${isLeader ? '🥇 ' : ''}${escapeHtml(item.opt)}
+                </span>
+                <span class="shrink-0 font-mono text-xs ${isLeader ? 'text-yellow-300 font-bold' : 'text-slate-400'}">
+                  ${item.count} (${pct}%)
+                </span>
+              </div>
+              <div class="w-full h-2 bg-white/10 rounded-full overflow-hidden">
+                <div class="h-full rounded-full ${isLeader ? 'bg-gradient-to-r from-amber-400 to-yellow-300' : 'bg-purple-500/70'}" style="width: ${pct}%"></div>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        return `
+          <div class="bg-white/5 border border-white/10 rounded-2xl p-4 space-y-3">
+            <div class="flex items-center justify-between border-b border-white/10 pb-2">
+              <h4 class="font-bold text-white text-base">${escapeHtml(cat.title)}</h4>
+              <span class="text-xs text-slate-400">${catTotal} voto(s)</span>
+            </div>
+            <div class="space-y-2.5">
+              ${barsHtml}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('adminTotalVotes').textContent = grandTotalVotes;
+      container.innerHTML = cardsHtml;
+    }
+
+    function copyResultsSummary() {
+      const tally = VoteStorageService.getTally();
+      let lines = ["🏆 *RESULTADO OFICIAL — OSCARS DA ZOEIRA* 🏆\n"];
+
+      CATEGORIES.forEach((cat) => {
+        const catTally = tally[cat.id] || {};
+        let catTotal = 0;
+        const items = cat.options.map((opt, idx) => {
+          const count = catTally[idx] || 0;
+          catTotal += count;
+          return { opt, count };
+        }).sort((a, b) => b.count - a.count);
+
+        lines.push(`*${cat.title}* (${catTotal} votos)`);
+        items.forEach((item, i) => {
+          const pct = catTotal > 0 ? Math.round((item.count / catTotal) * 100) : 0;
+          const medal = i === 0 && item.count > 0 ? "🥇 " : "• ";
+          lines.push(`${medal}${item.opt}: ${item.count} (${pct}%)`);
+        });
+        lines.push("");
+      });
+
+      navigator.clipboard.writeText(lines.join("\n")).then(() => {
+        showToast("Resumo copiado! Só colar no WhatsApp.", "📋");
+      }).catch(() => {
+        showToast("Não foi possível copiar automaticamente.", "⚠️");
+      });
+    }
+
+    function resetAllVotes() {
+      if (confirm("Tem certeza que deseja APAGAR TODOS OS VOTOS salvos neste aparelho? Essa ação não tem volta!")) {
+        VoteStorageService.resetAll();
+        renderCategories();
+        renderAdminResults();
+        showToast("Todos os votos foram zerados!", "🗑️");
+      }
+    }
+
+    // =========================================================================
+    // 🛠️ UTILITÁRIOS
+    // =========================================================================
+    let toastTimer = null;
+    function showToast(message, icon = '✨') {
+      const toast = document.getElementById('toast');
+      document.getElementById('toastText').textContent = message;
+      document.getElementById('toastIcon').textContent = icon;
+
+      toast.classList.remove('opacity-0', 'translate-y-4');
+      toast.classList.add('opacity-100', 'translate-y-0');
+
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-4');
+        toast.classList.remove('opacity-100', 'translate-y-0');
+      }, 2800);
+    }
+
+    function escapeHtml(str) {
+      return str
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    // Inicializa a página
+    renderCategories();
+  </script>
+</body>
+</html>
+
+
+
+
